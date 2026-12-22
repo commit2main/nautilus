@@ -9,8 +9,6 @@ repos:
 install:
   packages:
     - dms
-    - dms-cli
     - dux-gop
     - dux-greeter
-    - dux-qt-runtime
     - dux-search

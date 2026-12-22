@@ -3,16 +3,12 @@
 type: systemd
 system:
   enabled:
-    - auditd.service
-    - bootloader-update.service
     - cardwired.service
     - dnscrypt-proxy.service
     - ensure-sysext.service
-    - firewalld.service
     - greetd.service
     - input-remapper.service
     - ntpd-rs.service
-    - systemd-resolved.service
     - tailscaled.service
     - uupd.timer
   disabled:
@@ -20,17 +16,13 @@ system:
     - chronyd.service # conflicts with ntpd-rs
     - dnf-makecache.timer
     - flatpak-system-updates.timer # uupd owns Flatpak updates
-    - sshd.service
-    - sshd.socket
     - systemd-nsresourced.socket
-    - systemd-timesyncd.service
 user:
   enabled:
     - dsearch.service
     - dms.service
     - fcitx5.service
     - gcr-ssh-agent.service
-    - gcr-ssh-agent.socket
     - gnome-keyring-daemon.service
     - gnome-keyring-daemon.socket
     - iio-niri.service

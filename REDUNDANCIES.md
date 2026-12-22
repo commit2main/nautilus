@@ -20,9 +20,10 @@ Checked against `fedora-base:45` on 2026-11-07. Zirconium reviewed up to `d67686
 | `usr/lib/systemd/journald.conf.d/10-bootc-persistent.conf` | `bootc-ostree/.../10-persistent-journald.conf` | `journald.conf.d/10-persistent.conf` |
 | `usr/lib/systemd/zram-generator.conf` | `bootc-ostree/mkosi.extra` | same setting from `zram-generator-defaults` |
 | `usr/share/dnf5/libdnf.conf.d/20-ostree-installonlypkgs.conf` | `bootc-ostree/mkosi.extra` | byte-identical file |
-| `dracut.conf.d/20-bootc-base.conf`: `hostonly=no`, `ostree` module (file kept, lines trimmed) | `bootc-ostree/mkosi.extra` | `20-atomic-nohostonly.conf`, `20-atomic-bootc-ostree.conf` |
-| `dracut.conf.d/bootc-initramfs.conf` | `bootc-ostree/mkosi.extra` | `reproducible=yes` (`01-dist.conf`), `compress=zstd` (`10-compression.conf`), `hostonly`/`ostree` as above |
-| `dracut.conf.d/49-bootc-tpm2-tss.conf` | `bootc-ostree/mkosi.extra` | `20-atomic-tpm-luks.conf` |
+| all of `dracut.conf.d` (`20-bootc-base`, `22-bootc-generic`, `30-bootc-standard`, `bootc-initramfs`, `49-bootc-tpm2-tss`, `passkeys`) | `bootc-ostree/mkosi.extra` | the base initramfs has the same modules and files; compared with and without them on 2026-12-23 |
+| `setup-bootc.sh`: `bootupctl backend generate-update-metadata` | `bootc-ostree/mkosi.postinst.chroot` | metadata for the same grub2 and shim versions already in `/usr/lib/bootupd/updates` |
+| Packages installed by the base (`flatpak`, `distrobox`, `just`, `fzf`, `git-core`, `orca`, `glibc-all-langpacks`, ...) and names that only resolve to them (`grub2-efi`, `shim`, `zlib`, `passwd`, `webp-pixbuf-loader`) | `*.conf` | already installed |
+| Unit presets for `auditd`, `bootloader-update`, `firewalld`, `systemd-resolved`, `sshd`, `systemd-timesyncd`, `gcr-ssh-agent.socket` | `01-zirconium.preset` | same state in the base |
 | `atomic-update-ca-trust.service` (never added) | `bootc-ostree/mkosi.extra` | same unit, already wanted by `sysinit.target` |
 | `gssproxy` lines of `tmpfiles.d/99-selinux.conf` (never added; `tuned` line kept in `tuned-state.conf`) | `mkosi.extra` | `rpm-ostree-autovar.conf` |
 
@@ -30,8 +31,9 @@ Checked against `fedora-base:45` on 2026-11-07. Zirconium reviewed up to `d67686
 
 | Removed from Nautilus | Zirconium source | Reason |
 |---|---|---|
-| `dracut.conf.d/lvm2.conf` | `zirconium-bootc-ostree/mkosi.extra` | byte-identical to `30-bootc-standard.conf` |
 | `xdg-user-dirs` in `dnf/extras.yml` | `zirconium.conf` | also in `dnf/base.yml` (from `base-desktop.conf`) |
+| Packages required by another listed package (`dms-cli`, `greetd`, `cardwire`, `tuned`, `openconnect`, `qemu-*` parts, ...) | several | pulled in as dependencies; `openh264` stays listed, or dnf picks `noopenh264` |
+| `setup-system.sh`: `fc-cache` | Zirconium postinst | the `fonts` module and RPM triggers run it |
 | `glibc-minimal-langpack` in `dnf/base.yml` | `base/.../base.conf` | superseded by `glibc-all-langpacks` |
 | `google-noto-color-emoji-fonts` in `dnf/extras.yml` | `zirconium.conf` | required by `default-fonts-core-emoji` |
 | `custom-flatpaks.yml` merged into `default-flatpaks.yml` | `default-flatpaks.yml` mirrored `zirconium.preinstall` (TextEditor not installed) | same module settings |
@@ -45,12 +47,17 @@ Checked against `fedora-base:45` on 2026-11-07. Zirconium reviewed up to `d67686
 |---|---|---|
 | `profile.d/fcitx5.sh`, `font-settings.sh`, `dms-vars.sh` (and Nautilus' `proton.sh`) → `usr/lib/environment.d/60-nautilus.conf`; matching `99-factory.conf` lines dropped | `factory/etc/profile.d/fcitx5.sh`, `zirconium-font-settings.sh`, `zirconium-dms-vars.sh` | fish doesn't source `/etc/profile.d`; environment.d reaches the user manager, niri and services regardless of shell |
 | `setup-system.sh`: `AutomaticUpdatePolicy=stage` sed dropped (`LockLayering` kept) | `bootc-ostree/mkosi.postinst.chroot` | uupd owns updates; `bootc-fetch-apply-updates.timer` is disabled |
+| `avahi-daemon.conf` edited in `setup-system.sh`, Brave policy shipped in `/etc`, instead of `/usr/share/factory` links | `99-factory.conf` pattern | SELinux stops avahi from following the link, and it dangles inside the Brave Flatpak |
+| `libvirt` → `libvirt-daemon-kvm`, `libvirt-client`, `libvirt-daemon-config-network` | — | drops the Xen, LXC and VirtualBox daemons |
+| `plasma-breeze` → `plasma-breeze-qt6`, `breeze-gtk-gtk3`, `breeze-gtk-gtk4` | `zirconium.conf` | keeps theming without the KDE Frameworks 5 and Qt 5 stack |
+| Base packages removed: ibus and its data, static Noto CJK fonts, `python3-boto3`/`botocore`, `NetworkManager-adsl` | — | fcitx5 is used, the variable CJK fonts stay, the rest is unused |
 | `bootc/10-install.toml` → `bootc/install/10-install.toml`; `[composefs]` and `[sysroot]` dropped | `bootc-ostree/mkosi.extra/usr/lib/bootc/10-install.toml` | bootc only reads `install/` and rejects unknown sections; `prepare-root.conf` in the base image sets both |
 
 ## Not adopted
 
 | Zirconium change | Commit | Reason |
 |---|---|---|
+| `khal`, `kanshi`, `hyfetch`, `gum`, `stalld`, `vpnc`, `WALinuxAgent-udev`, `fcitx5-chinese-addons` | — | unused |
 | fcitx5 as Flatpaks | `29b78e0`, `25bafe5` | niri hides `zwp_input_method_v2` from sandboxed clients, so the Flatpak can't provide input to native Wayland apps (tested on niri 26.04) |
 | `systemd-sysext` dracut module | `f37dea2` | in VM tests it ran before ostree set up the root and never started services from extensions; `ensure-sysext.service` does this after boot instead |
 | Zirconium logo over the Fedora logos | `97f7eb2` | `fedora-logos` is kept |

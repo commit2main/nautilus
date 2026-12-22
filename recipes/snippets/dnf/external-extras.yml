@@ -5,17 +5,11 @@ repos:
   cleanup: true
   files:
     - terra.repo
-remove:
-  packages:
-    - switcheroo-control # weak dep of kf6-kio-core; cardwire replaces it
 install:
   packages:
     - asusctl
-    - cardwire
     - cardwire-gui
     - iio-niri
-    # - maple-fonts
     - satty
     - uupd
-    # - valent
     - xdg-terminal-exec-nautilus

@@ -27,15 +27,9 @@ install:
     - uv
     - winpodx
     ## Virtualization
-    - edk2-ovmf
-    - libvirt
-    - libvirt-nss
-    - qemu-char-spice
-    - qemu-device-display-virtio-gpu
-    - qemu-device-display-virtio-vga
-    - qemu-device-usb-redirect
-    - qemu-img
-    - qemu-system-x86-core
+    - libvirt-client
+    - libvirt-daemon-config-network
+    - libvirt-daemon-kvm
     - qemu-user-static
     - virt-manager
     - virt-v2v
