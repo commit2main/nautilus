@@ -12,5 +12,5 @@ install:
     - dms-cli
     - dux-gop
     - dux-greeter
+    - dux-qt-runtime
     - dux-search
-    - quickshell-git

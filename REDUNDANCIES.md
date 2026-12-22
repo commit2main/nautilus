@@ -6,7 +6,7 @@ Zirconium builds from scratch with mkosi; Nautilus starts from
 The items below were removed or trimmed here because they are redundant on this base or
 within the repo. Use this list when diffing against Zirconium so they aren't re-added.
 
-Checked against `fedora-base:45` on 2026-11-07.
+Checked against `fedora-base:45` on 2026-11-07. Zirconium reviewed up to `d67686b` (2026-12-19).
 
 ## Redundant with the base image
 
@@ -23,6 +23,8 @@ Checked against `fedora-base:45` on 2026-11-07.
 | `dracut.conf.d/20-bootc-base.conf`: `hostonly=no`, `ostree` module (file kept, lines trimmed) | `bootc-ostree/mkosi.extra` | `20-atomic-nohostonly.conf`, `20-atomic-bootc-ostree.conf` |
 | `dracut.conf.d/bootc-initramfs.conf` | `bootc-ostree/mkosi.extra` | `reproducible=yes` (`01-dist.conf`), `compress=zstd` (`10-compression.conf`), `hostonly`/`ostree` as above |
 | `dracut.conf.d/49-bootc-tpm2-tss.conf` | `bootc-ostree/mkosi.extra` | `20-atomic-tpm-luks.conf` |
+| `atomic-update-ca-trust.service` (never added) | `bootc-ostree/mkosi.extra` | same unit, already wanted by `sysinit.target` |
+| `gssproxy` lines of `tmpfiles.d/99-selinux.conf` (never added; `tuned` line kept in `tuned-state.conf`) | `mkosi.extra` | `rpm-ostree-autovar.conf` |
 
 ## Duplicated within the repo
 
@@ -43,3 +45,14 @@ Checked against `fedora-base:45` on 2026-11-07.
 |---|---|---|
 | `profile.d/fcitx5.sh`, `font-settings.sh`, `dms-vars.sh` (and Nautilus' `proton.sh`) → `usr/lib/environment.d/60-nautilus.conf`; matching `99-factory.conf` lines dropped | `factory/etc/profile.d/fcitx5.sh`, `zirconium-font-settings.sh`, `zirconium-dms-vars.sh` | fish doesn't source `/etc/profile.d`; environment.d reaches the user manager, niri and services regardless of shell |
 | `setup-system.sh`: `AutomaticUpdatePolicy=stage` sed dropped (`LockLayering` kept) | `bootc-ostree/mkosi.postinst.chroot` | uupd owns updates; `bootc-fetch-apply-updates.timer` is disabled |
+| `bootc/10-install.toml` → `bootc/install/10-install.toml`; `[composefs]` and `[sysroot]` dropped | `bootc-ostree/mkosi.extra/usr/lib/bootc/10-install.toml` | bootc only reads `install/` and rejects unknown sections; `prepare-root.conf` in the base image sets both |
+
+## Not adopted
+
+| Zirconium change | Commit | Reason |
+|---|---|---|
+| fcitx5 as Flatpaks | `29b78e0`, `25bafe5` | niri hides `zwp_input_method_v2` from sandboxed clients, so the Flatpak can't provide input to native Wayland apps (tested on niri 26.04) |
+| `systemd-sysext` dracut module | `f37dea2` | no system extensions in use |
+| Zirconium logo over the Fedora logos | `97f7eb2` | `fedora-logos` is kept |
+| `xdg-native-messaging-proxy` | `d3cab11` | optional; for Flatpak browsers talking to host apps such as KeePassXC |
+| `quiet rhgb` in `bootc/kargs.d` | `6bed7b5` | optional; only matters for fresh `bootc install` setups |

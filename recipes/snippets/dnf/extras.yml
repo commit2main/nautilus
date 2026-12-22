@@ -1,13 +1,9 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/module-v1.json
 type: dnf
-remove:
-  packages:
-    - ublue-os-update-services # uupd owns OS and Flatpak updates
 install:
   packages:
     - bolt
-    - brightnessctl
     - btop
     - cava
     - chezmoi
@@ -58,7 +54,6 @@ install:
     - openssh-askpass
     - orca
     - plasma-breeze
-    - playerctl
     - qt6-qtimageformats
     - qt6-qtmultimedia
     - qt6ct
