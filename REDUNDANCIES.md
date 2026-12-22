@@ -1,45 +1,39 @@
-# Intentional deltas from Zirconium
+# Intentional omissions
 
-Nautilus ports config from [Zirconium](https://github.com/zirconium-dev/zirconium).
-Zirconium builds from scratch with mkosi; Nautilus starts from
-`ghcr.io/blue-build/base-images/fedora-base`, which already provides some of that config.
-The items below were removed or trimmed here because they are redundant on this base or
-within the repo. Use this list when diffing against Zirconium so they aren't re-added.
+Things left out of this image on purpose, so they don't get added back. Checked against `fedora-base:45` on 2026-12-23.
 
-Checked against `fedora-base:45` on 2026-11-07.
+## Already in the base image
 
-## Redundant with the base image
+- **bootc and ostree setup:** root filesystem symlinks, `useradd` defaults, SELinux store, bootupd metadata, `atomic-update-ca-trust.service`
+- **Dracut config:** the initramfs is identical without it
+- **Config:** persistent journald, zram, dnf `installonlypkgs`, base tmpfiles directories
+- **Packages:** `flatpak`, `distrobox`, `just`, `fzf`, `git-core`, `orca`, `glibc-all-langpacks`, `grub2-efi`, `shim`, `zlib`, `passwd` and others
+- **Unit states:** `auditd`, `bootloader-update`, `firewalld`, `systemd-resolved`, `sshd`, `systemd-timesyncd`, `gcr-ssh-agent.socket`
 
-| Removed from Nautilus | Zirconium source | Provided by base image |
-|---|---|---|
-| `setup-bootc.sh`: `HOME=/var/home` sed, `rm -rf` + rootfs symlinks (`/home`, `/root`, `/mnt`, `/media`, `/srv`, `/opt`, `/ostree`, `/usr/local`) | `mkosi.profiles/bootc-ostree/mkosi.postinst.chroot` | symlinks and `/etc/default/useradd` already set |
-| `setup-bootc.sh`: `local-fs.target.wants/tmp.mount` link | same | shipped by systemd |
-| `setup-system.sh`: `newuidmap`/`newgidmap` chmod | Zirconium postinst | already `0755`, not setuid |
-| `setup-system.sh`: SELinux `store-root` + policy store copy | Zirconium postinst | `store-root=/etc/selinux` set, `/etc/selinux/targeted/active` present |
-| `usr/lib/tmpfiles.d/bootc-base-directories.conf` | `bootc-ostree/mkosi.extra` | `rpm-ostree-0-integration*.conf`, `rpm-ostree-autovar.conf` |
-| `usr/lib/systemd/journald.conf.d/10-bootc-persistent.conf` | `bootc-ostree/.../10-persistent-journald.conf` | `journald.conf.d/10-persistent.conf` |
-| `usr/lib/systemd/zram-generator.conf` | `bootc-ostree/mkosi.extra` | same setting from `zram-generator-defaults` |
-| `usr/share/dnf5/libdnf.conf.d/20-ostree-installonlypkgs.conf` | `bootc-ostree/mkosi.extra` | byte-identical file |
-| `dracut.conf.d/20-bootc-base.conf`: `hostonly=no`, `ostree` module (file kept, lines trimmed) | `bootc-ostree/mkosi.extra` | `20-atomic-nohostonly.conf`, `20-atomic-bootc-ostree.conf` |
-| `dracut.conf.d/bootc-initramfs.conf` | `bootc-ostree/mkosi.extra` | `reproducible=yes` (`01-dist.conf`), `compress=zstd` (`10-compression.conf`), `hostonly`/`ostree` as above |
-| `dracut.conf.d/49-bootc-tpm2-tss.conf` | `bootc-ostree/mkosi.extra` | `20-atomic-tpm-luks.conf` |
+## Pulled in by something else
 
-## Duplicated within the repo
+- **Packages:** `dms-cli`, `greetd`, `cardwire`, `tuned`, `openconnect` and the `qemu-*` parts come in as dependencies. Keep `openh264` listed, or dnf picks the `noopenh264` stub.
+- **Font cache:** the `fonts` module and RPM triggers rebuild it
 
-| Removed from Nautilus | Zirconium source | Reason |
-|---|---|---|
-| `dracut.conf.d/lvm2.conf` | `zirconium-bootc-ostree/mkosi.extra` | byte-identical to `30-bootc-standard.conf` |
-| `xdg-user-dirs` in `dnf/extras.yml` | `zirconium.conf` | also in `dnf/base.yml` (from `base-desktop.conf`) |
-| `glibc-minimal-langpack` in `dnf/base.yml` | `base/.../base.conf` | superseded by `glibc-all-langpacks` |
-| `google-noto-color-emoji-fonts` in `dnf/extras.yml` | `zirconium.conf` | required by `default-fonts-core-emoji` |
-| `custom-flatpaks.yml` merged into `default-flatpaks.yml` | `default-flatpaks.yml` mirrored `zirconium.preinstall` (TextEditor not installed) | same module settings |
-| Commented `remove:` entries in `dnf/extras.yml` | — | duplicated `exclude:` in `dnf/niri.yml` |
-| Commented `foot` package and `foot-server` units | `zirconium.conf`, `01-zirconium.preset` | replaced by kitty |
-| `setup-bootc.sh`: duplicate `/usr/local` in `rm -rf`, `> /dev/null` on `sed -i` | Zirconium postinst | removed with the block above; the redirect worked around rpm-ostree#5388 |
+## Removed or replaced
 
-## Moved or changed
+| Item | Reason |
+|---|---|
+| ibus and its data | fcitx5 is used |
+| Static Noto CJK fonts | the variable versions stay |
+| `python3-boto3`, `python3-botocore`, `NetworkManager-adsl` | unused |
+| `khal`, `kanshi`, `hyfetch`, `gum`, `stalld`, `vpnc`, `WALinuxAgent-udev`, `libvirt-nss`, `fcitx5-chinese-addons` | unused |
+| `playerctl`, `brightnessctl` | DMS covers both |
+| `libvirt` → KVM parts only | no Xen, LXC or VirtualBox daemons |
+| `plasma-breeze` → Qt 6 and GTK parts | no KDE Frameworks 5 or Qt 5 |
+| `profile.d` variables → `environment.d` | fish doesn't read `/etc/profile.d` |
+| Avahi and Brave links to `/usr/share/factory` → real files in `/etc` | SELinux blocks the first; the second dangles inside the Flatpak |
 
-| Nautilus change | Zirconium source | Reason |
-|---|---|---|
-| `profile.d/fcitx5.sh`, `font-settings.sh`, `dms-vars.sh` (and Nautilus' `proton.sh`) → `usr/lib/environment.d/60-nautilus.conf`; matching `99-factory.conf` lines dropped | `factory/etc/profile.d/fcitx5.sh`, `zirconium-font-settings.sh`, `zirconium-dms-vars.sh` | fish doesn't source `/etc/profile.d`; environment.d reaches the user manager, niri and services regardless of shell |
-| `setup-system.sh`: `AutomaticUpdatePolicy=stage` sed dropped (`LockLayering` kept) | `bootc-ostree/mkosi.postinst.chroot` | uupd owns updates; `bootc-fetch-apply-updates.timer` is disabled |
+## Decided against
+
+| Item | Reason |
+|---|---|
+| fcitx5 as a Flatpak | niri hides the input method protocol from sandboxed apps |
+| `systemd-sysext` dracut module | runs before ostree sets up the root; `ensure-sysext.service` is used instead |
+| `AutomaticUpdatePolicy=stage` | uupd handles updates |
+| Replacing the Fedora logos | `fedora-logos` is kept |

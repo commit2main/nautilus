@@ -3,5 +3,4 @@
 type: script
 scripts:
   - install-talosctl.sh
-  - setup-bootc.sh
   - setup-system.sh

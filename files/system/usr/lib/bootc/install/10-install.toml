@@ -1,0 +1,4 @@
+[install]
+root-fs-type = "btrfs"
+# Fresh installs verify image signatures from the first update on.
+enforce-container-sigpolicy = true

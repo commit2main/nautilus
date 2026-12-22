@@ -1,64 +1,35 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/module-v1.json
 type: dnf
-remove:
-  packages:
-    - ublue-os-update-services # uupd owns OS and Flatpak updates
 install:
   packages:
     - bolt
-    - brightnessctl
+    - breeze-gtk-gtk3
+    - breeze-gtk-gtk4
     - btop
     - cava
     - chezmoi
     - ddcutil
     - default-fonts
-    - default-fonts-core-emoji
-    - distribution-gpg-keys
-    - distrobox
     - dnscrypt-proxy
     - fastfetch
-    - fcitx5-chinese-addons
     - fcitx5-mozc
     - fcitx5-rime
-    - flatpak
-    - fzf
-    - gcr
-    # - generic-logos # Do not replace fedora-logos
-    - git-core
-    - glibc-all-langpacks
     - glycin-thumbnailer
     - gnome-disk-utility
-    - gnome-keyring
     - gnome-keyring-pam
-    - google-noto-emoji-fonts
-    - greetd
-    - greetd-selinux
     - gst-thumbnailers
-    - hyfetch
     - input-remapper
-    - just
-    - kanshi
     - kf6-kimageformats
-    - kf6-kirigami
     - kf6-qqc2-desktop-style
-    - khal
-    - kmscon-freetype
     - kmscon-gl
     - kmscon-pango
     - librime-lua
-    - lshw
-    - nano-default-editor
     - nautilus
-    - nautilus-python
-    - ncurses
     - nm-connection-editor
     - nmtui
     - ntpd-rs
-    - openssh-askpass
-    - orca
-    - plasma-breeze
-    - playerctl
+    - plasma-breeze-qt6
     - qt6-qtimageformats
     - qt6-qtmultimedia
     - qt6ct
@@ -66,12 +37,9 @@ install:
     - tailscale
     - tesseract
     - udiskie
-    - webp-pixbuf-loader
     - wev
-    - wl-clipboard
     - wl-mirror
     - wtype
     - xdg-desktop-portal-gnome
     - xdg-terminal-exec
-    - xwayland-satellite
     - ykman

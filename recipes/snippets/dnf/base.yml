@@ -1,36 +1,48 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/module-v1.json
 type: dnf
+remove:
+  packages:
+    # fcitx5 replaces ibus
+    - ibus
+    - ibus-anthy
+    - ibus-chewing
+    - ibus-hangul
+    - ibus-libpinyin
+    - ibus-m17n
+    - ibus-setup
+    - ibus-typing-booster
+    - anthy-unicode
+    - cldr-emoji-annotation
+    - cldr-emoji-annotation-dtd
+    - kasumi-unicode
+    - libpinyin
+    - libpinyin-data
+    - unicode-ucd
+    # the variable CJK fonts stay
+    - google-noto-sans-cjk-fonts
+    # AWS SDK, used by nothing
+    - python3-boto3
+    - python3-botocore
+    - python3-s3transfer
+    - NetworkManager-adsl
 install:
   packages:
     - audispd-plugins
     - cups-pk-helper
     - dracut-network
     - dracut-squash
-    - grub2-efi
     - gstreamer1-plugin-openh264
-    - gum
     - gvfs-gphoto2
     - ifuse
     - jmtpfs
     - libcamera-v4l2
-    - mobile-broadband-provider-info
-    - NetworkManager-adsl
     - NetworkManager-openconnect
     - NetworkManager-openvpn
     - NetworkManager-ssh
-    - NetworkManager-ssh-selinux
     - NetworkManager-strongswan
-    - openconnect
-    - openh264
-    - passwd
-    - shim
-    - stalld
-    - tuned
+    - openh264 # otherwise dnf installs the noopenh264 stub
     - tuned-ppd
     - udisks2-lvm2
     - uxplay
-    - vpnc
-    - WALinuxAgent-udev
     - xdg-user-dirs
-    - zlib
