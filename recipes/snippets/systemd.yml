@@ -9,13 +9,16 @@ system:
     - dnscrypt-proxy.service
     - firewalld.service
     - greetd.service
+    - input-remapper.service
     - ntpd-rs.service
     - systemd-resolved.service
     - tailscaled.service
     - uupd.timer
   disabled:
     - bootc-fetch-apply-updates.timer
+    - chronyd.service # conflicts with ntpd-rs
     - dnf-makecache.timer
+    - flatpak-system-updates.timer # uupd owns Flatpak updates
     - sshd.service
     - sshd.socket
     - systemd-nsresourced.socket
@@ -31,3 +34,5 @@ user:
     - gnome-keyring-daemon.socket
     - iio-niri.service
     - udiskie.service
+  disabled:
+    - flatpak-user-updates.timer # uupd owns Flatpak updates
