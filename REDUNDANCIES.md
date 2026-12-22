@@ -52,7 +52,7 @@ Checked against `fedora-base:45` on 2026-11-07. Zirconium reviewed up to `d67686
 | Zirconium change | Commit | Reason |
 |---|---|---|
 | fcitx5 as Flatpaks | `29b78e0`, `25bafe5` | niri hides `zwp_input_method_v2` from sandboxed clients, so the Flatpak can't provide input to native Wayland apps (tested on niri 26.04) |
-| `systemd-sysext` dracut module | `f37dea2` | no system extensions in use |
+| `systemd-sysext` dracut module | `f37dea2` | in VM tests it ran before ostree set up the root and never started services from extensions; `ensure-sysext.service` does this after boot instead |
 | Zirconium logo over the Fedora logos | `97f7eb2` | `fedora-logos` is kept |
 | `xdg-native-messaging-proxy` | `d3cab11` | optional; for Flatpak browsers talking to host apps such as KeePassXC |
 | `quiet rhgb` in `bootc/kargs.d` | `6bed7b5` | optional; only matters for fresh `bootc install` setups |

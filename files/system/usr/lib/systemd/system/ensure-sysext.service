@@ -1,0 +1,17 @@
+# systemd-sysext merges extensions without reloading units, so services they
+# ship never start on their own. Same idea as Flatcar's ensure-sysext.service.
+[Unit]
+Description=Start services shipped in system extensions
+ConditionDirectoryNotEmpty=|/etc/extensions
+ConditionDirectoryNotEmpty=|/run/extensions
+ConditionDirectoryNotEmpty=|/var/lib/extensions
+After=systemd-sysext.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/systemctl daemon-reload
+ExecStart=/usr/bin/systemctl start --no-block multi-user.target
+
+[Install]
+WantedBy=multi-user.target

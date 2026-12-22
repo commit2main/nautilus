@@ -7,6 +7,7 @@ system:
     - bootloader-update.service
     - cardwired.service
     - dnscrypt-proxy.service
+    - ensure-sysext.service
     - firewalld.service
     - greetd.service
     - input-remapper.service
