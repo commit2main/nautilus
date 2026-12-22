@@ -5,10 +5,13 @@ if [ -f /etc/rpm-ostreed.conf ]; then
   sed -i 's|#LockLayering.*|LockLayering=true|' /etc/rpm-ostreed.conf
 fi
 
-# Rebuild font cache for newly layered font packages.
-if command -v fc-cache >/dev/null 2>&1; then
-  fc-cache --really-force --system-only --verbose
-fi
+# Redirect tmpfiles root-home handling to /var/roothome for immutable layout.
+sed -i -e 's, /root, /var/roothome,' -e '/^d- \/var\/roothome /d' /usr/lib/tmpfiles.d/provision.conf
+
+# awdl0 is owly's AirDrop link; owly answers mDNS there itself. Edited in place
+# because SELinux stops avahi from reading its config through a symlink.
+sed -i 's/^#deny-interfaces=.*/deny-interfaces=awdl0/' /etc/avahi/avahi-daemon.conf
+grep -qx 'deny-interfaces=awdl0' /etc/avahi/avahi-daemon.conf
 
 # Existing installs have /etc/containers/policy.json symlinked to the old
 # factory copy; point that path at the image's default policy (which carries
