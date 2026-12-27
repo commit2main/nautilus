@@ -27,10 +27,12 @@ install:
     - uv
     - winpodx
     ## Virtualization
-    - libvirt-client
-    - libvirt-daemon-config-network
-    - libvirt-daemon-kvm
+    - gdisk # Incus fixes the GPT with sgdisk when it grows a VM disk
+    - incus
+    - incus-agent # needed for Incus VMs
+    - qemu-img
+    - qemu-kvm
     - qemu-user-static
-    - virt-manager
-    - virt-v2v
-    - virt-viewer
+    - spice-gtk-tools # spicy, for incus console --type=vga
+    - swtpm
+    - xorriso # mkisofs, for agent:config disks on Incus VMs
