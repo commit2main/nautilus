@@ -7,6 +7,8 @@ system:
     - dnscrypt-proxy.service
     - ensure-sysext.service
     - greetd.service
+    - incus.socket
+    - incus-startup.service
     - input-remapper.service
     - ntpd-rs.service
     - tailscaled.service

@@ -9,7 +9,6 @@ configurations:
       - com.danklinux.dankcalendar
       - com.github.PintaProject.Pinta
       - com.github.tchx84.Flatseal
-      - com.ranfdev.DistroShelf
       - dev.zed.Zed
       - eu.betterbird.Betterbird
       - io.github.kolunmi.Bazaar

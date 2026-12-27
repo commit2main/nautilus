@@ -7,12 +7,12 @@ Things left out of this image on purpose, so they don't get added back. Checked 
 - **bootc and ostree setup:** root filesystem symlinks, `useradd` defaults, SELinux store, bootupd metadata, `atomic-update-ca-trust.service`
 - **Dracut config:** the initramfs is identical without it
 - **Config:** persistent journald, zram, dnf `installonlypkgs`, base tmpfiles directories
-- **Packages:** `flatpak`, `distrobox`, `just`, `fzf`, `git-core`, `orca`, `glibc-all-langpacks`, `grub2-efi`, `shim`, `zlib`, `passwd` and others
+- **Packages:** `flatpak`, `just`, `fzf`, `git-core`, `orca`, `glibc-all-langpacks`, `grub2-efi`, `shim`, `zlib`, `passwd` and others
 - **Unit states:** `auditd`, `bootloader-update`, `firewalld`, `systemd-resolved`, `sshd`, `systemd-timesyncd`, `gcr-ssh-agent.socket`
 
 ## Pulled in by something else
 
-- **Packages:** `dms-cli`, `greetd`, `cardwire`, `tuned`, `openconnect` and the `qemu-*` parts come in as dependencies. Keep `openh264` listed, or dnf picks the `noopenh264` stub.
+- **Packages:** `dms-cli`, `greetd`, `cardwire`, `tuned`, `openconnect`, `lxcfs`, `virtiofsd`, `edk2-ovmf` and the QEMU modules come in as dependencies. Keep `openh264` listed, or dnf picks the `noopenh264` stub. Keep `qemu-kvm` listed too, because `incus-agent` only recommends QEMU.
 - **Font cache:** the `fonts` module and RPM triggers rebuild it
 
 ## Removed or replaced
@@ -22,9 +22,11 @@ Things left out of this image on purpose, so they don't get added back. Checked 
 | ibus and its data | fcitx5 is used |
 | Static Noto CJK fonts | the variable versions stay |
 | `python3-boto3`, `python3-botocore`, `NetworkManager-adsl` | unused |
-| `khal`, `kanshi`, `hyfetch`, `gum`, `stalld`, `vpnc`, `WALinuxAgent-udev`, `libvirt-nss`, `fcitx5-chinese-addons` | unused |
+| `khal`, `kanshi`, `hyfetch`, `gum`, `stalld`, `vpnc`, `WALinuxAgent-udev`, `fcitx5-chinese-addons` | unused |
 | `playerctl`, `brightnessctl` | DMS covers both |
-| `libvirt` → KVM parts only | no Xen, LXC or VirtualBox daemons |
+| `distrobox`, `toolbox`, DistroShelf → Incus | Incus system containers cover both |
+| `libvirt`, `virt-manager`, `virt-v2v` → Incus and plain QEMU | Incus runs the VMs; `virt-v2v` needs libvirt |
+| `virt-viewer` → `spice-gtk-tools` | `virt-viewer` pulls libvirt back in; `incus console --type=vga` also accepts `spicy` |
 | `plasma-breeze` → Qt 6 and GTK parts | no KDE Frameworks 5 or Qt 5 |
 | `profile.d` variables → `environment.d` | fish doesn't read `/etc/profile.d` |
 | Avahi and Brave links to `/usr/share/factory` → real files in `/etc` | SELinux blocks the first; the second dangles inside the Flatpak |
@@ -36,4 +38,6 @@ Things left out of this image on purpose, so they don't get added back. Checked 
 | fcitx5 as a Flatpak | niri hides the input method protocol from sandboxed apps |
 | `systemd-sysext` dracut module | runs before ostree sets up the root; `ensure-sysext.service` is used instead |
 | `AutomaticUpdatePolicy=stage` | uupd handles updates |
+| `incus-tools` | only migration and benchmark tools |
+| `incus-user.socket` | `incus-admin` is used; restricted projects can't use syscall interception |
 | Replacing the Fedora logos | `fedora-logos` is kept |
